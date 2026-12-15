@@ -3,3 +3,11 @@ embedding_model: microsoft/rad-dino
 feature: cls_token_768d_unit_norm
 real_centroid: mean_of_real_training_features_then_unit_norm
 proxy_classifier: real_only_densenet121   # frozen A1 model; its predictive entropy ranks A6
+rad_dino_seed: 20261115
+proxy:                 # real-only proxy used for A6 difficulty scores
+  seed: 810260
+  updates: 2500
+  batch_size: 32
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-4
+  eta_min: 1.0e-6
