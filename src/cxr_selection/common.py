@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import json
+import os
 
 import numpy as np
 import yaml
@@ -11,12 +12,34 @@ REPO = Path(__file__).resolve().parents[2]
 LABELS = ('Lung Opacity', 'Atelectasis', 'Enlarged Cardiomediastinum', 'Consolidation')
 
 
+def merge(base, extra):
+    """Recursively overwrite base with extra. Nested dicts are merged unless they set `_replace: true`."""
+    for key, value in extra.items():
+        if isinstance(value, dict) and value.get('_replace'):
+            base[key] = {k: v for k, v in value.items() if k != '_replace'}
+        elif isinstance(value, dict) and isinstance(base.get(key), dict):
+            merge(base[key], value)
+        else:
+            base[key] = value
+    return base
+
+
 def load_config(stage):
-    """Merge configs/common.yaml with the stage file, e.g. load_config('01_data_prep')."""
+    """Merge configs/common.yaml with the stage file, e.g. load_config('01_data_prep').
+
+    With the environment variable CXR_DRY_RUN=1, the matching sections of configs/dry_run.yaml are
+    applied on top (a small, fast run on the bundled samples; never used for thesis results).
+    """
     with open(REPO / 'configs' / 'common.yaml', encoding='utf-8') as handle:
         config = yaml.safe_load(handle)
     with open(REPO / 'configs' / f'{stage}.yaml', encoding='utf-8') as handle:
         config.update(yaml.safe_load(handle))
+    if os.environ.get('CXR_DRY_RUN') == '1':
+        with open(REPO / 'configs' / 'dry_run.yaml', encoding='utf-8') as handle:
+            overlay = yaml.safe_load(handle)
+        merge(config, overlay.get('common', {}))
+        merge(config, overlay.get(stage, {}))
+        config['dry_run'] = True
     return config
 
 

@@ -19,6 +19,7 @@ Examples:
   python pipelines/05_training.py --list
   python pipelines/05_training.py --run P1_dynamic_A6 --seed 20260
   python pipelines/05_training.py --run A2 --seed 20260 --stop-after 20 --device cpu   # quick check
+  python pipelines/05_training.py --all                                               # every run and seed in turn
 """
 from collections import Counter
 from pathlib import Path
@@ -233,12 +234,21 @@ def main():
     parser.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')
     parser.add_argument('--stop-after', type=int, default=None, help='stop early for a quick check (thesis: full 3,360)')
     parser.add_argument('--list', action='store_true', help='print every run key and exit')
+    parser.add_argument('--all', action='store_true', help='train every run and seed one after another')
     args = parser.parse_args()
     if args.list:
         print('\n'.join(f'--run {run} --seed {seed}' for run in RUNS for seed in CONFIG['seeds']))
         return
+    if args.all:
+        for run in RUNS:
+            for seed in CONFIG['seeds']:
+                if (OUT / 'runs' / f'{run}-seed-{seed}' / 'completion.json').exists():
+                    print(f'{run} seed {seed}: already complete, skipped', flush=True)
+                    continue
+                train(run, seed, args.device, args.stop_after)
+        return
     if args.run is None or args.seed is None:
-        parser.error('--run and --seed are required (or use --list)')
+        parser.error('--run and --seed are required (or use --list or --all)')
     train(args.run, args.seed, args.device, args.stop_after)
 
 

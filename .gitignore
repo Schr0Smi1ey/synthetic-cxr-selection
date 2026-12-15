@@ -1,6 +1,7 @@
 # Real data and big outputs never go to GitHub
 data/
 outputs/
+outputs_dry_run/
 *.pt
 *.pth
 *.npy

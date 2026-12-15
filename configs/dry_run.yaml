@@ -1,0 +1,37 @@
+# Dry run on the bundled samples (set CXR_DRY_RUN=1). Checks that every stage runs end to end on CPU.
+# Sizes are shrunk so it finishes quickly; nothing produced with these settings is a thesis result.
+common:
+  seeds: [20260, 20261]
+  paths: {work_root: outputs_dry_run}
+
+03_embedding:
+  proxy: {updates: 20}
+
+04_selection:
+  selected_quota:          # per-cell quotas that fit the 425 sample training images (102 per arm)
+    _replace: true
+    0000_AP: 28
+    0000_PA: 17
+    0001_AP: 3
+    0001_PA: 1
+    0100_AP: 19
+    0100_PA: 5
+    0101_AP: 1
+    1000_AP: 16
+    1000_PA: 6
+    1001_AP: 1
+    1100_AP: 5
+
+05_training:
+  successful_updates: 4
+  scheduler: {T_max: 4}
+  evaluation_updates: [0, 2, 4]
+  retained_checkpoint_updates: [0, 2, 4]
+  recovery_checkpoint_every: 2
+
+07_evaluation:
+  checkpoint_update: 2
+
+08_statistics:
+  bootstrap_replicates: 200
+  maximum_invalid_resample_fraction: 0.5   # 39 test images: many draws miss a rare finding
