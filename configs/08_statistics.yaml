@@ -8,3 +8,4 @@ pass_rule:
   simultaneous_lower_bound_above: 0.0
   min_point_difference: 0.005
   min_positive_seeds: 7     # out of 10
+maximum_invalid_resample_fraction: 0.01   # stop if more patient draws than this must be redrawn
