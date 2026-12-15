@@ -10,6 +10,31 @@ negative_prompt: null
 prompt_template: "Frontal {view} chest. {report_findings}"   # view = AP or PA of the source image
 max_prompt_tokens: 77
 batch_size: 8
+family_image_cap: 24          # max generated images per prompt family (one family = one source report prompt)
 pools:
   P1: {guidance_scales: [4], candidates: 31500}
-  P2: {guidance_scales: [2, 4, 7], candidates: 31500}   # roughly equal split across scales
+  P2: {guidance_scales: [2, 4, 7], candidates: 31500}   # equal thirds per cell
+# Candidates per joint label/view cell, identical for P1 and P2 (sums to 31,500).
+candidate_quota:
+  0000_AP: 7994
+  0000_PA: 4899
+  0001_AP: 1313
+  0001_PA: 258
+  0010_AP: 187
+  0010_PA: 47
+  0100_AP: 5966
+  0100_PA: 1465
+  0101_AP: 234
+  0101_PA: 24
+  0110_AP: 93
+  1000_AP: 5093
+  1000_PA: 1770
+  1001_AP: 328
+  1001_PA: 70
+  1010_AP: 70
+  1010_PA: 24
+  1011_AP: 24
+  1100_AP: 1359
+  1100_PA: 211
+  1101_AP: 47
+  1110_AP: 24
