@@ -1,0 +1,4 @@
+# Stage 07: external CheXpert evaluation at the chosen checkpoint.
+checkpoint_update: 1250
+metrics: [average_precision, auroc, brier, bce, ece_15_equal_width_bins]
+eval_mode: {amp: false, tf32: false, augmentation: none}

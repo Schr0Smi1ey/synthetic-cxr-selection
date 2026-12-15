@@ -1,0 +1,5 @@
+# Stage 03: frozen image features + real-only proxy scores (no fitting).
+embedding_model: microsoft/rad-dino
+feature: cls_token_768d_unit_norm
+real_centroid: mean_of_real_training_features_then_unit_norm
+proxy_classifier: real_only_densenet121   # frozen A1 model; its predictive entropy ranks A6

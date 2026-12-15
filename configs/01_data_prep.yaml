@@ -1,0 +1,10 @@
+# Stage 01: real MIMIC-CXR training cohort and CheXpert external test cohort.
+mimic:
+  real_training_images: 5375    # one image per patient, 5,375 patients
+  cohort_seed: 20261113         # independent of classifier seeds
+  strata: four_label_tuple_x_view   # exact label values (incl. uncertain) crossed with AP/PA
+  allocation: quarter_of_source_stratum_with_rare_combination_floor
+  uncertain_labels: masked      # -1 targets are excluded from the loss per pathology
+  development_images: 1733      # MIMIC development set, patient-disjoint from training
+chexpert:
+  test_cohort: consensus_500    # one lowest-numbered frontal view per official consensus study

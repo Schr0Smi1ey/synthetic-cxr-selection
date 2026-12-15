@@ -1,0 +1,10 @@
+# Stage 08: paired patient + seed bootstrap with centered max-T.
+bootstrap_replicates: 10000
+bootstrap_seed: 202612131250
+bootstrap_unit: patient_clusters_and_seeds
+primary_metric: macro_average_precision   # per seed, averaged over 10 seeds
+family: 24   # A4/A5/A6 x 4 pool/weighting sets, each vs matched Random (A3) and vs A2
+pass_rule:
+  simultaneous_lower_bound_above: 0.0
+  min_point_difference: 0.005
+  min_positive_seeds: 7     # out of 10

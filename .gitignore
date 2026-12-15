@@ -1,0 +1,11 @@
+# Real data and big outputs never go to GitHub
+data/
+outputs/
+*.pt
+*.pth
+*.npy
+*.npz
+*.zip
+__pycache__/
+.venv/
+.env

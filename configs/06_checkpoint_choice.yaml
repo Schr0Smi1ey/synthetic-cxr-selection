@@ -1,0 +1,6 @@
+# Stage 06: one common checkpoint for all arms, chosen on MIMIC development data only.
+rule: maximize_mean_development_macro_AP   # equal weight per configuration (18) and seed (10)
+candidates: retained_non_initial_updates
+tie_break: earliest_update
+chosen_update: 1250
+note: retrospective choice made after the development curves existed (disclosed in the thesis)

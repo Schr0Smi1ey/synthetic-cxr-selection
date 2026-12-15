@@ -1,0 +1,14 @@
+# Training PC: Python 3.12, CUDA 12.8 wheels.
+torch==2.8.0
+torchvision==0.23.0
+numpy
+scipy
+pyarrow
+pillow
+pyyaml
+# Stages 02 (generation) and 03 (embedding) only, GPU:
+diffusers
+transformers
+accelerate
+safetensors
+ftfy

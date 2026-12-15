@@ -1,0 +1,15 @@
+# Stage 02: synthetic CXR generation (frozen generator; no training or fine-tuning).
+generator:
+  model: stanfordmimi/RoentGen-v2
+  revision: c88d2bf041a448f505fc13dc009d6991be1c9b0f
+scheduler: PNDM
+inference_steps: 75
+output_size: [512, 512]
+precision: fp16
+negative_prompt: null
+prompt_template: "Frontal {view} chest. {report_findings}"   # view = AP or PA of the source image
+max_prompt_tokens: 77
+batch_size: 8
+pools:
+  P1: {guidance_scales: [4], candidates: 31500}
+  P2: {guidance_scales: [2, 4, 7], candidates: 31500}   # roughly equal split across scales

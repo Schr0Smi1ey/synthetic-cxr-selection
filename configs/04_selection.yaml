@@ -1,0 +1,43 @@
+# Stage 04: arms, quotas and weighting.
+synthetic_per_arm: 7875
+candidates_per_pool: 31500
+family_cap: 16          # max selected images from one prompt family
+A2_reuse_cap: 3         # rebalancing: max repeats of one real image
+arms:
+  A1: real_only         # supplemental stream = real images (natural mix)
+  A2: real_rebalancing  # supplemental stream = real images resampled to the same quotas
+  A3: random            # random within each quota cell, one draw per seed
+  A4: centrality        # smallest cosine distance to the real centroid
+  A5: coverage          # greedy farthest-point, starting at the most central image
+  A6: difficulty        # highest real-only proxy entropy
+weighting:
+  uniform: {}                       # every synthetic image weight 1
+  dynamic:                          # L2RW-inspired, synthetic images only
+    strength: 0.25
+    clamp: [0.5, 1.5]
+    preserve_group_total: signature_x_view
+    reference_stream: 16 real images per update, disjoint from the current real batch
+# Selected images per joint label/view cell. Bits follow common.labels order; sums to 7,875.
+selected_quota:
+  0000_AP: 2094
+  0000_PA: 1284
+  0001_AP: 252
+  0001_PA: 60
+  0010_AP: 49
+  0010_PA: 13
+  0100_AP: 1395
+  0100_PA: 384
+  0101_AP: 62
+  0101_PA: 6
+  0110_AP: 24
+  1000_AP: 1209
+  1000_PA: 477
+  1001_AP: 86
+  1001_PA: 18
+  1010_AP: 19
+  1010_PA: 6
+  1011_AP: 6
+  1100_AP: 356
+  1100_PA: 56
+  1101_AP: 13
+  1110_AP: 6
