@@ -48,3 +48,24 @@ def macro_metrics(labels, masks, logits, weights=None):
     macro = {name: None if any(head[name] is None for head in heads) else float(np.mean([head[name] for head in heads]))
              for name in METRICS}
     return macro, heads
+
+
+def reliability(labels, masks, logits, bins=15):
+    """Per finding: equal-width ECE over `bins` probability bins plus the bin counts and rates."""
+    probability = np.exp(-np.logaddexp(0., -np.asarray(logits)))  # same precision as the logits, as executed
+    output = []
+    for h in range(probability.shape[1]):
+        keep = np.asarray(masks)[:, h].astype(bool)
+        p, y = probability[keep, h], np.asarray(labels)[keep, h]
+        index = np.minimum((p * bins).astype(int), bins - 1)
+        ece, rows = 0., []
+        for b in range(bins):
+            chosen = index == b
+            n = int(chosen.sum())
+            confidence = float(p[chosen].mean()) if n else None
+            rate = float(y[chosen].mean()) if n else None
+            if n:
+                ece += n / len(y) * abs(confidence - rate)
+            rows.append(dict(bin=b, count=n, mean_probability=confidence, positive_fraction=rate))
+        output.append(dict(ECE=ece, bins=rows))
+    return output

@@ -2,3 +2,6 @@
 checkpoint_update: 1250
 metrics: [average_precision, auroc, brier, bce, ece_15_equal_width_bins]
 eval_mode: {amp: false, tf32: false, augmentation: none}
+ece_bins: 15
+batch_size: 32
+early_control_sensitivity: true   # A1 and A2 also scored at their own best development update (thesis: 500 and 250)
