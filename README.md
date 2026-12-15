@@ -105,7 +105,7 @@ python pipelines/07_evaluation.py --device cpu
 python pipelines/08_statistics.py
 ```
 
-On a 4-core CPU this took about 50 minutes: RAD-DINO about 24, training the 36 small runs about 21,
+On a 4-core CPU this took about an hour: RAD-DINO about 27 minutes, training the 36 small runs about 26,
 the rest a few minutes. The last line prints how many selectors pass the gate. The numbers mean
 nothing here, because the "real" data are synthetic samples and every run is tiny.
 

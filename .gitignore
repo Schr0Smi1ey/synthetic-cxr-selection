@@ -2,6 +2,7 @@
 data/
 outputs/
 outputs_dry_run/
+models/
 *.pt
 *.pth
 *.npy
