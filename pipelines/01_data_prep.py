@@ -25,7 +25,7 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import maximum_flow
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from cxrsel.common import LABELS, load_config, load_image224, save_json, stable_rank, targets_and_masks  # noqa: E402
+from cxr_selection.common import LABELS, load_config, load_image224, save_json, stable_rank, targets_and_masks  # noqa: E402
 
 NAMESPACE = 'scarce-real-cohort-v1'
 
