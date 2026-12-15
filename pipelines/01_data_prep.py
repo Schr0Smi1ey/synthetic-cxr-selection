@@ -151,7 +151,8 @@ def export(rows, folder, image_root, source):
         path = Path(row['image_path'])
         images.append(load_image224(path if path.is_absolute() or image_root is None else Path(image_root) / path))
         manifest.append(dict(id=row['image_id'], subject_id=row['subject_id'], study_id=row['study_id'],
-                             view=row.get('ViewPosition', 'frontal'), source=source, labels=labels, mask=masks))
+                             view=row.get('ViewPosition', 'frontal'), source=source, image_path=row['image_path'],
+                             labels=labels, mask=masks))
     np.save(folder / 'images224.npy', np.stack(images), allow_pickle=False)
     save_json(folder / 'manifest.json', manifest)
     return manifest
