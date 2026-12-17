@@ -1,26 +1,27 @@
 # Synthetic CXR selection pipeline
 
+**Authors:** Sarafat Karim ([Schr0Smi1ey](https://github.com/Schr0Smi1ey)), Farid Hossen Rehad ([farid22022](https://github.com/farid22022))
+
 ## Overview
 
-Code for an undergraduate thesis that asks whether *selecting* synthetic chest X-rays helps a
-multilabel classifier more than adding random synthetic images or rebalancing the real data.
+This is the code for our undergraduate thesis. We check whether picking the right synthetic chest
+X-rays helps a classifier more than adding random synthetic images or rebalancing the real data.
 
-A DenseNet-121 learns four findings (Lung Opacity, Atelectasis, Enlarged Cardiomediastinum,
-Consolidation) from a scarce MIMIC-CXR training cohort. Each update adds 16 supplemental images to
-16 real ones, and the arms differ only in where the supplemental images come from:
+We train a DenseNet-121 to find four diseases (Lung Opacity, Atelectasis, Enlarged Cardiomediastinum,
+Consolidation) from a small set of MIMIC-CXR images. Each batch has 16 real images and 16 extra images.
+The arms differ only in where the extra images come from:
 
-| Arm | Supplemental images |
-|-----|---------------------|
-| A1 | none (a second real stream) |
-| A2 | real images rebalanced to the label/view quotas |
+| Arm | Extra images |
+|-----|--------------|
+| A1 | none, only more real images |
+| A2 | real images, rebalanced |
 | A3 | random synthetic images |
-| A4 | synthetic images closest to the real RAD-DINO centroid (centrality) |
-| A5 | synthetic images spread out in RAD-DINO space (coverage) |
-| A6 | synthetic images a real-only proxy model is least sure about (difficulty) |
+| A4 | synthetic images most similar to the real ones |
+| A5 | synthetic images that cover the most variety |
+| A6 | synthetic images a real-only model finds hardest |
 
-Synthetic arms run on two candidate pools (P1, P2), with uniform or dynamic sample weighting.
-Every arm fills the same 22 label/view quota cells, 7,875 images per arm. All models are tested
-once on held-out CheXpert patients. The configs hold the executed settings of this 7,875-image study.
+We use two synthetic image pools (P1 and P2) and give every arm the same number of images (7,875).
+All models are tested once on CheXpert patients. The configs hold the exact settings we used.
 
 ## Pipeline
 
@@ -79,9 +80,6 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .venv\Scripts\Activate.ps1
 ```
 
-Run the `Set-ExecutionPolicy` line again in every new PowerShell window. The prompt shows `(.venv)` once
-the environment is active. All later commands work the same in PowerShell, except step 5's first line.
-
 **3. Install the packages.** Install torch first, for your hardware, then the rest:
 
 ```bash
@@ -104,27 +102,19 @@ hf download stanfordmimi/RoentGen-v2 --local-dir models/roentgen-v2             
 
 ## Data
 
-Real images are not included. MIMIC-CXR and CheXpert are licensed to individual users and may not be
-redistributed, and this repository is meant to become public. Get them yourself:
+Real MIMIC-CXR and CheXpert images are not included, because their licenses do not allow sharing them.
+To run the full pipeline, download them yourself into `data/`:
 
-- **MIMIC-CXR-JPG and MIMIC-CXR reports** from PhysioNet (credentialed access and a data use agreement).
-  Stage 01 reads an index CSV with the columns `image_id, subject_id, study_id, split, ViewPosition`,
-  the four label columns (1, 0, -1 or blank) and `image_path` relative to `--mimic-root`. Build it from
-  the official metadata, split and label CSVs.
-- **CheXpert** from the Stanford AIMI site: the test labels CSV and its images.
+- **MIMIC-CXR-JPG** and its reports, from PhysioNet
+- **CheXpert** test set, from the Stanford AIMI site
 
-Put them under `data/`, for example `data/mimic/` and `data/chexpert/`.
-
-`samples/` holds 600 synthetic images instead: 300 from P1 and 300 from P2, split like the study into
-425 train, 136 validation and 39 test, with the study's label and view mix. `samples/labels.csv` gives
-each image's split, pool, view and four labels. They are for checking the pipeline, not for results.
+`samples/` holds 600 synthetic images (425 train, 136 validation, 39 test) with their labels in
+`samples/labels.csv`. They are only for checking that the pipeline runs.
 
 ## Quick run on the samples
 
-**5. Run the pipeline end to end on the samples.** A dry run checks that stages 03 to 08 run on CPU
-with only `samples/`. Setting `CXR_DRY_RUN=1` applies `configs/dry_run.yaml` (2 seeds, 4 training
-updates, 102 images per arm) and writes everything to `outputs_dry_run/`. Run from the repo root, with
-the virtual environment active and `models/rad-dino` downloaded (steps 1 to 4).
+**5. Run all stages on the samples.** `CXR_DRY_RUN=1` switches to a small test config and writes to
+`outputs_dry_run/`. With a GPU, use `--device cuda` instead of `--device cpu`.
 
 ```bash
 export CXR_DRY_RUN=1                 # Windows PowerShell: $env:CXR_DRY_RUN=1
@@ -138,11 +128,6 @@ python pipelines/06_checkpoint_choice.py
 python pipelines/07_evaluation.py --device cpu
 python pipelines/08_statistics.py
 ```
-
-On a 4-core CPU this took about an hour: RAD-DINO about 27 minutes, training the 36 small runs about 26,
-the rest a few minutes. With an NVIDIA GPU, write `--device cuda` for 05 and 07 instead; RAD-DINO uses the
-GPU on its own. The last line prints how many selectors pass the gate. The numbers mean
-nothing here, because the "real" data are synthetic samples and every run is tiny.
 
 ## Full run
 
