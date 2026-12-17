@@ -171,13 +171,23 @@ so they can be spread over several GPUs or machines.
 
 ## Outputs
 
-| Stage | Main outputs under `outputs/` |
-|-------|-------------------------------|
-| 01 | `01_data_prep/{train,dev,test}/manifest.json` and `images224.npy`, `summary.json` |
-| 02 | `02_generation/prompts.csv`; per pool: `schedule.csv`, `images/*.png`, `records.jsonl`, `manifest.json`, `images224.npy` |
-| 03 | `03_embedding/{real,P1,P2}_rad_dino.npz`, `real_centroid.npy`, `proxy.pt`, `{P1,P2}_proxy_scores.npz` |
-| 04 | `04_selection/{pool}-{arm}.json` (chosen candidate ids), `A2-seed-{seed}.json`, `summary.json` |
-| 05 | `05_training/runs/{run}-seed-{seed}/`: `checkpoints/update-XXXX.pt`, `development/update-XXXX.npz`, `trace.jsonl`, `completion.json` |
-| 06 | `06_checkpoint_choice/choice.json` (chosen update; 1,250 in the thesis), `checkpoint-scores.csv`, `run-metrics.csv` |
-| 07 | `07_evaluation/predictions/*.npz`, `metrics-by-run.json`, `all-runs.csv` (macro AP, AUROC, BCE, Brier, ECE) |
-| 08 | `08_statistics/summary.json` (gate result), `contrasts.csv`, `all-runs.csv`, `bootstrap-run-metrics.npz` |
+Each stage writes to its own folder under `outputs/` (`outputs_dry_run/` for the quick run):
+
+- **01_data_prep:** the train, validation and test sets.
+  Files: `{train,dev,test}/manifest.json` (image list and labels), `{train,dev,test}/images224.npy` (224 px images).
+- **02_generation:** the P1 and P2 synthetic pools.
+  Files: `prompts.csv`; per pool `schedule.csv`, `images/*.png`, `records.jsonl`, `manifest.json`, `images224.npy`.
+- **03_embedding:** RAD-DINO features for every image, the real-image centroid, the real-only proxy model and its difficulty score for each synthetic image.
+  Files: `real_rad_dino.npz`, `P1_rad_dino.npz`, `P2_rad_dino.npz`, `real_centroid.npy`, `proxy.pt`, `proxy_summary.json`, `P1_proxy_scores.npz`, `P2_proxy_scores.npz`.
+- **04_selection:** which images each arm (A2 to A6) picked.
+  Files: `{P1,P2}-{A4,A5,A6}.json`, `{P1,P2}-A3-seed-{seed}.json`, `A2-seed-{seed}.json`, `summary.json`.
+- **05_training:** one folder per run (18 arms x 10 seeds = 180; 36 in the quick run) with model checkpoints, validation predictions and a training log.
+  Files: `runs/{run}-seed-{seed}/checkpoints/update-XXXX.pt`, `development/update-XXXX.npz`, `trace.jsonl`, `completion.json`, `recovery.pt`.
+- **06_checkpoint_choice:** the training step used for all arms, chosen from validation scores (1,250 in the thesis).
+  Files: `choice.json`, `checkpoint-scores.csv`, `run-metrics.csv`.
+- **07_evaluation:** test-set predictions for every run, with macro AP, AUROC, BCE, Brier and ECE per arm.
+  Files: `predictions/{run}-seed-{seed}.npz`, `metrics-by-run.json`, `all-runs.csv`.
+- **08_statistics:** the bootstrap comparisons of each selector against Random and A2, with the pass or fail gate.
+  Files: `summary.json`, `contrasts.csv`, `all-runs.csv`, `bootstrap-run-metrics.npz`.
+
+In the quick run the numbers mean nothing; it only shows that every stage produces its files.
