@@ -68,8 +68,19 @@ cd synthetic-cxr-selection
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate            # Windows PowerShell: .venv\Scripts\Activate.ps1
+source .venv/bin/activate
 ```
+
+On Windows PowerShell, allow the activate script for this window only, then activate:
+
+```powershell
+python -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.venv\Scripts\Activate.ps1
+```
+
+Run the `Set-ExecutionPolicy` line again in every new PowerShell window. The prompt shows `(.venv)` once
+the environment is active. All later commands work the same in PowerShell, except step 5's first line.
 
 **3. Install the packages.** Install torch first, for your hardware, then the rest:
 
@@ -116,7 +127,7 @@ updates, 102 images per arm) and writes everything to `outputs_dry_run/`. Run fr
 the virtual environment active and `models/rad-dino` downloaded (steps 1 to 4).
 
 ```bash
-export CXR_DRY_RUN=1                 # PowerShell: $env:CXR_DRY_RUN=1
+export CXR_DRY_RUN=1                 # Windows PowerShell: $env:CXR_DRY_RUN=1
 python scripts/prepare_dry_run.py
 python pipelines/03_embedding.py rad-dino --model-dir models/rad-dino --mimic-root samples
 python pipelines/03_embedding.py proxy-train
@@ -129,12 +140,15 @@ python pipelines/08_statistics.py
 ```
 
 On a 4-core CPU this took about an hour: RAD-DINO about 27 minutes, training the 36 small runs about 26,
-the rest a few minutes. The last line prints how many selectors pass the gate. The numbers mean
+the rest a few minutes. With an NVIDIA GPU, write `--device cuda` for 05 and 07 instead; RAD-DINO uses the
+GPU on its own. The last line prints how many selectors pass the gate. The numbers mean
 nothing here, because the "real" data are synthetic samples and every run is tiny.
 
 ## Full run
 
-With the real data under `data/` and a GPU (unset `CXR_DRY_RUN` first):
+With the real data under `data/` and a GPU (unset `CXR_DRY_RUN` first: `unset CXR_DRY_RUN`, or in
+PowerShell `Remove-Item Env:CXR_DRY_RUN`). In PowerShell, continue a long line with a backtick (`` ` ``)
+instead of `\`.
 
 ```bash
 python pipelines/01_data_prep.py --mimic-index data/mimic/index.csv --mimic-root data/mimic \
