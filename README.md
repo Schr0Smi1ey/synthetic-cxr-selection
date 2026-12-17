@@ -54,20 +54,42 @@ never committed.
 
 ## Setup
 
-Python 3.12. The thesis used CUDA 12.8 wheels of torch 2.8.0 for training.
+Python 3.12 (3.13 also works). The steps below go from a fresh clone to a model that is ready to use;
+the next sections continue from here.
+
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/Schr0Smi1ey/synthetic-cxr-selection.git
+cd synthetic-cxr-selection
+```
+
+**2. Create a virtual environment**
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate            # Windows: .venv\Scripts\activate
-pip install -r requirements.txt      # for a CPU-only machine, install torch/torchvision from the CPU index first
+source .venv/bin/activate            # Windows PowerShell: .venv\Scripts\Activate.ps1
 ```
 
-Stages 02 and 03 need two models from Hugging Face:
+**3. Install the packages.** Install torch first, for your hardware, then the rest:
 
 ```bash
-hf download microsoft/rad-dino --local-dir models/rad-dino
-hf download stanfordmimi/RoentGen-v2 --local-dir models/roentgen-v2    # stage 02 only
+# CPU only (enough for the quick run on the samples)
+pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
+# or NVIDIA GPU (the thesis used CUDA 12.8)
+pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
+
+pip install -r requirements.txt
 ```
+
+**4. Download the models from Hugging Face** (the `hf` command comes with the packages above):
+
+```bash
+hf download microsoft/rad-dino --local-dir models/rad-dino                     # stage 03, about 800 MB
+hf download stanfordmimi/RoentGen-v2 --local-dir models/roentgen-v2              # stage 02 only (full run)
+```
+
+`models/` is ignored by git. For the quick run, only RAD-DINO is needed.
 
 ## Data
 
@@ -88,9 +110,10 @@ each image's split, pool, view and four labels. They are for checking the pipeli
 
 ## Quick run on the samples
 
-A dry run checks that stages 03 to 08 run end to end on CPU with only `samples/`. Setting
-`CXR_DRY_RUN=1` applies `configs/dry_run.yaml` (2 seeds, 4 training updates, 102 images per arm) and
-writes everything to `outputs_dry_run/`. Run from the repo root, with `models/rad-dino` downloaded.
+**5. Run the pipeline end to end on the samples.** A dry run checks that stages 03 to 08 run on CPU
+with only `samples/`. Setting `CXR_DRY_RUN=1` applies `configs/dry_run.yaml` (2 seeds, 4 training
+updates, 102 images per arm) and writes everything to `outputs_dry_run/`. Run from the repo root, with
+the virtual environment active and `models/rad-dino` downloaded (steps 1 to 4).
 
 ```bash
 export CXR_DRY_RUN=1                 # PowerShell: $env:CXR_DRY_RUN=1
