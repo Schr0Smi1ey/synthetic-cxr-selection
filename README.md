@@ -132,18 +132,18 @@ python pipelines/08_statistics.py
 ## Full run
 
 With the real data under `data/` and a GPU (unset `CXR_DRY_RUN` first: `unset CXR_DRY_RUN`, or in
-PowerShell `Remove-Item Env:CXR_DRY_RUN`). In PowerShell, continue a long line with a backtick (`` ` ``)
-instead of `\`.
+PowerShell `Remove-Item Env:CXR_DRY_RUN`).
 
 ```bash
-python pipelines/01_data_prep.py --mimic-index data/mimic/index.csv --mimic-root data/mimic \
-    --chexpert-labels data/chexpert/test_labels.csv --chexpert-root data/chexpert/test
+python pipelines/01_data_prep.py --mimic-index data/mimic/index.csv --mimic-root data/mimic --chexpert-labels data/chexpert/test_labels.csv --chexpert-root data/chexpert/test
 
 python pipelines/02_generation.py prompts --reports-root data/mimic/reports --model-dir models/roentgen-v2
 python pipelines/02_generation.py schedule --pool P1
 python pipelines/02_generation.py generate --pool P1 --model-dir models/roentgen-v2
 python pipelines/02_generation.py finalize --pool P1
-# repeat schedule, generate and finalize with --pool P2
+python pipelines/02_generation.py schedule --pool P2
+python pipelines/02_generation.py generate --pool P2 --model-dir models/roentgen-v2
+python pipelines/02_generation.py finalize --pool P2
 
 python pipelines/03_embedding.py rad-dino --model-dir models/rad-dino --mimic-root data/mimic
 python pipelines/03_embedding.py proxy-train
