@@ -89,6 +89,13 @@ pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorc
 pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
 
 pip install -r requirements.txt
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+```
+
+With a GPU this should print `2.8.0+cu128 True`. If it prints `False`, reinstall the GPU build:
+
+```bash
+pip install --force-reinstall torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
 ```
 
 **4. Download the models from Hugging Face** (the `hf` command comes with the packages above):
